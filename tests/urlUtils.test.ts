@@ -3,6 +3,7 @@ import {
   buildOrderPageUrl,
   isAmazonOrderHistoryPage,
   getOrderHistoryBaseUrl,
+  getOrderTypeFromUrl,
   extractAsinFromUrl,
   AMAZON_DOMAINS,
   ORDER_PATHS,
@@ -29,6 +30,36 @@ describe('buildOrderPageUrl', () => {
   it('should handle different years', () => {
     expect(buildOrderPageUrl(baseUrl, '2020')).toContain('year-2020');
     expect(buildOrderPageUrl(baseUrl, '2025')).toContain('year-2025');
+  });
+
+  it('should add the digital order filter for digital orders', () => {
+    expect(buildOrderPageUrl(baseUrl, '2024', 10, 'digital')).toBe(
+      'https://www.amazon.de/your-orders/orders?timeFilter=year-2024&startIndex=10&orderFilter=digital'
+    );
+  });
+
+  it('should drop an existing digital order filter for physical orders', () => {
+    const digitalBase = 'https://www.amazon.com/your-orders/orders?orderFilter=digital';
+    expect(buildOrderPageUrl(digitalBase, '2024', 0, 'physical')).toBe(
+      'https://www.amazon.com/your-orders/orders?timeFilter=year-2024'
+    );
+  });
+});
+
+describe('getOrderTypeFromUrl', () => {
+  it('should detect the Digital Orders tab', () => {
+    expect(
+      getOrderTypeFromUrl(
+        'https://www.amazon.com/your-orders/orders?ref_=ppx_yo2ov_dt_b_tb_digital_m3&orderFilter=digital'
+      )
+    ).toBe('digital');
+  });
+
+  it('should treat other order pages as physical', () => {
+    expect(
+      getOrderTypeFromUrl('https://www.amazon.com/your-orders/orders?timeFilter=year-2024')
+    ).toBe('physical');
+    expect(getOrderTypeFromUrl('not a url')).toBe('physical');
   });
 });
 

@@ -39,6 +39,22 @@
     "message": "End Date:",
     "description": "Label for end date input"
   },
+  "orderTypes": {
+    "message": "Order Types",
+    "description": "Section title for choosing which order lists to export"
+  },
+  "orderTypePhysical": {
+    "message": "Physical orders",
+    "description": "Radio option to export regular (physical) orders"
+  },
+  "orderTypeDigital": {
+    "message": "Digital orders (Kindle, Prime Video, apps)",
+    "description": "Radio option to export orders from the Digital Orders tab"
+  },
+  "orderTypeBoth": {
+    "message": "Both",
+    "description": "Radio option to export both physical and digital orders"
+  },
   "exportFormat": {
     "message": "Export Format",
     "description": "Section title for export format options"

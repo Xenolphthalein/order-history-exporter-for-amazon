@@ -44,6 +44,10 @@ export interface Promotion {
   amount: number;
 }
 
+/** Which Amazon order list to export: the regular list, or the Digital Orders tab
+ * (Kindle, Prime Video, apps), which Amazon shows separately via `orderFilter=digital`. */
+export type OrderType = 'physical' | 'digital';
+
 export interface ExportOptions {
   format: 'json' | 'csv';
   startDate: string | null;
@@ -51,6 +55,7 @@ export interface ExportOptions {
   exportAll: boolean;
   includeTransactions: boolean;
   downloadInvoices: boolean;
+  orderTypes: OrderType[];
 }
 
 export interface ExportState {
@@ -61,6 +66,9 @@ export interface ExportState {
   exportAll: boolean;
   includeTransactions: boolean;
   downloadInvoices: boolean;
+  /** Order lists to export, one full pass over the years each. */
+  orderTypes: OrderType[];
+  currentOrderTypeIndex: number;
   yearsToProcess: string[];
   currentYearIndex: number;
   currentStartIndex: number;

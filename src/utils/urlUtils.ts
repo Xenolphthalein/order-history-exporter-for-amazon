@@ -2,12 +2,24 @@
  * URL building and Amazon page detection utilities
  */
 
+import type { OrderType } from '../types';
+
 const AMAZON_LOCALE_PREFIX = /^\/-\/[a-z]{2}(?:[-_][a-z]{2})?(?=\/)/i;
 
+/** Query parameter and value Amazon uses for the Digital Orders tab. */
+const ORDER_FILTER_PARAM = 'orderFilter';
+const DIGITAL_ORDER_FILTER = 'digital';
+
 /**
- * Build URL for a specific year and page of Amazon order history
+ * Build URL for a specific year and page of Amazon order history.
+ * `orderType` 'digital' targets the Digital Orders tab.
  */
-export function buildOrderPageUrl(baseUrl: string, year: string, startIndex: number = 0): string {
+export function buildOrderPageUrl(
+  baseUrl: string,
+  year: string,
+  startIndex: number = 0,
+  orderType: OrderType = 'physical'
+): string {
   try {
     const urlObj = new URL(baseUrl);
     urlObj.searchParams.set('timeFilter', `year-${year}`);
@@ -16,6 +28,11 @@ export function buildOrderPageUrl(baseUrl: string, year: string, startIndex: num
     } else {
       urlObj.searchParams.delete('startIndex');
     }
+    if (orderType === 'digital') {
+      urlObj.searchParams.set(ORDER_FILTER_PARAM, DIGITAL_ORDER_FILTER);
+    } else {
+      urlObj.searchParams.delete(ORDER_FILTER_PARAM);
+    }
     return urlObj.toString();
   } catch {
     const params = new URLSearchParams();
@@ -23,7 +40,23 @@ export function buildOrderPageUrl(baseUrl: string, year: string, startIndex: num
     if (startIndex > 0) {
       params.set('startIndex', startIndex.toString());
     }
+    if (orderType === 'digital') {
+      params.set(ORDER_FILTER_PARAM, DIGITAL_ORDER_FILTER);
+    }
     return `${baseUrl}?${params.toString()}`;
+  }
+}
+
+/**
+ * Which order list an order history URL shows: 'digital' for the Digital Orders tab.
+ */
+export function getOrderTypeFromUrl(url: string): OrderType {
+  try {
+    return new URL(url).searchParams.get(ORDER_FILTER_PARAM) === DIGITAL_ORDER_FILTER
+      ? 'digital'
+      : 'physical';
+  } catch {
+    return 'physical';
   }
 }
 

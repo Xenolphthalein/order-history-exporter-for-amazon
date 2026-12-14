@@ -8,6 +8,7 @@ import type {
   ExportOptions,
   ExportState,
   Order,
+  OrderType,
   OrderItem,
   Promotion,
   Transaction,
@@ -19,6 +20,7 @@ import {
   filterYearsByDateRange,
   buildOrderPageUrl,
   getOrderHistoryBaseUrl,
+  getOrderTypeFromUrl,
   extractAsinFromUrl,
   isAdvertisementOrder,
   convertOrdersToCSV,
@@ -110,6 +112,12 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       if (typeof state.downloadInvoices !== 'boolean') {
         state.downloadInvoices = false;
       }
+      if (!Array.isArray(state.orderTypes) || state.orderTypes.length === 0) {
+        state.orderTypes = ['physical'];
+      }
+      if (typeof state.currentOrderTypeIndex !== 'number') {
+        state.currentOrderTypeIndex = 0;
+      }
       return state;
     } catch {
       return null;
@@ -176,6 +184,10 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
 
     const { format, startDate, endDate, exportAll, includeTransactions, downloadInvoices } =
       options;
+    const orderTypes: OrderType[] =
+      Array.isArray(options.orderTypes) && options.orderTypes.length > 0
+        ? options.orderTypes
+        : ['physical'];
 
     // Get available years
     const years = getAvailableYears();
@@ -202,6 +214,8 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       exportAll: exportAll,
       includeTransactions,
       downloadInvoices: downloadInvoices,
+      orderTypes: orderTypes,
+      currentOrderTypeIndex: 0,
       yearsToProcess: yearsToProcess,
       currentYearIndex: 0,
       currentStartIndex: 0,
@@ -216,13 +230,14 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
     if (!firstYear) return;
 
     // Navigate to first year's first page
-    const firstUrl = buildOrderPageUrl(state.baseUrl, firstYear, 0);
+    const firstUrl = buildOrderPageUrl(state.baseUrl, firstYear, 0, orderTypes[0]);
     console.log('[Amazon Exporter] Starting export, navigating to:', firstUrl);
 
     // If we're already on the right page, scrape directly
     if (
       window.location.href.includes(`timeFilter=year-${firstYear}`) &&
-      !window.location.href.includes('startIndex')
+      !window.location.href.includes('startIndex') &&
+      getOrderTypeFromUrl(window.location.href) === orderTypes[0]
     ) {
       scrapeCurrentPageAndContinue(state);
     } else {
@@ -294,7 +309,12 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       const currentYear = state.yearsToProcess[state.currentYearIndex];
       if (!currentYear) return;
 
-      const nextUrl = buildOrderPageUrl(state.baseUrl, currentYear, state.currentStartIndex);
+      const nextUrl = buildOrderPageUrl(
+        state.baseUrl,
+        currentYear,
+        state.currentStartIndex,
+        currentOrderType(state)
+      );
       console.log('[Amazon Exporter] Navigating to next page:', nextUrl);
       window.location.href = nextUrl;
       return;
@@ -311,8 +331,24 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       const nextYear = state.yearsToProcess[state.currentYearIndex];
       if (!nextYear) return;
 
-      const nextUrl = buildOrderPageUrl(state.baseUrl, nextYear, 0);
+      const nextUrl = buildOrderPageUrl(state.baseUrl, nextYear, 0, currentOrderType(state));
       console.log('[Amazon Exporter] Navigating to next year:', nextUrl);
+      window.location.href = nextUrl;
+      return;
+    }
+
+    // Move to the next order list (e.g. digital orders after physical ones)
+    if (state.currentOrderTypeIndex + 1 < state.orderTypes.length) {
+      state.currentOrderTypeIndex++;
+      state.currentYearIndex = 0;
+      state.currentStartIndex = 0;
+      saveExportState(state);
+
+      const firstYear = state.yearsToProcess[0];
+      if (!firstYear) return;
+
+      const nextUrl = buildOrderPageUrl(state.baseUrl, firstYear, 0, currentOrderType(state));
+      console.log('[Amazon Exporter] Navigating to next order type:', nextUrl);
       window.location.href = nextUrl;
       return;
     }
@@ -400,7 +436,16 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
   function calculateProgress(state: ExportState): number {
     const yearProgress = state.currentYearIndex / state.yearsToProcess.length;
     const pageProgress = Math.min(state.currentStartIndex / 100, 0.9);
-    return Math.floor((yearProgress + pageProgress / state.yearsToProcess.length) * 75) + 5;
+    const passProgress = yearProgress + pageProgress / state.yearsToProcess.length;
+    const passes = state.orderTypes.length;
+    return Math.floor(((state.currentOrderTypeIndex + passProgress) / passes) * 75) + 5;
+  }
+
+  /**
+   * The order list (physical or digital) the export is currently walking
+   */
+  function currentOrderType(state: ExportState): OrderType {
+    return state.orderTypes[state.currentOrderTypeIndex] ?? 'physical';
   }
 
   /**
