@@ -39,6 +39,22 @@
     "message": "Slutdatum:",
     "description": "Label for end date input"
   },
+  "orderTypes": {
+    "message": "Ordertyper",
+    "description": "Section title for choosing which order lists to export"
+  },
+  "orderTypePhysical": {
+    "message": "Fysiska beställningar",
+    "description": "Radio option to export regular (physical) orders"
+  },
+  "orderTypeDigital": {
+    "message": "Digitala beställningar (Kindle, Prime Video, appar)",
+    "description": "Radio option to export orders from the Digital Orders tab"
+  },
+  "orderTypeBoth": {
+    "message": "Båda",
+    "description": "Radio option to export both physical and digital orders"
+  },
   "exportFormat": {
     "message": "Exportformat",
     "description": "Section title for export format options"

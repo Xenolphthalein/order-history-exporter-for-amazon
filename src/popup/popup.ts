@@ -4,7 +4,7 @@
  */
 
 import browser from 'webextension-polyfill';
-import type { ExportOptions, ProgressData } from '../types';
+import type { ExportOptions, OrderType, ProgressData } from '../types';
 import { isAmazonOrderHistoryPage } from '../utils';
 import { STOP_FLAG_KEY } from '../constants';
 
@@ -51,9 +51,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   const downloadInvoicesCheckbox = document.getElementById('downloadInvoices') as HTMLInputElement;
 
   // Restore persisted checkbox state
-  const stored = await browser.storage.local.get(['includeTransactions', 'downloadInvoices']);
+  const stored = await browser.storage.local.get([
+    'includeTransactions',
+    'downloadInvoices',
+    'orderTypes',
+  ]);
   includeTransactionsCheckbox.checked = stored['includeTransactions'] === true;
   downloadInvoicesCheckbox.checked = stored['downloadInvoices'] === true;
+
+  // Restore persisted order type choice
+  const storedOrderTypes = stored['orderTypes'];
+  if (typeof storedOrderTypes === 'string') {
+    const radio = document.querySelector(
+      `input[name="orderTypes"][value="${storedOrderTypes}"]`
+    ) as HTMLInputElement | null;
+    if (radio) radio.checked = true;
+  }
+  document.querySelectorAll('input[name="orderTypes"]').forEach((radio) => {
+    radio.addEventListener('change', (e) => {
+      void browser.storage.local.set({ orderTypes: (e.target as HTMLInputElement).value });
+    });
+  });
 
   includeTransactionsCheckbox.addEventListener('change', () => {
     void browser.storage.local.set({ includeTransactions: includeTransactionsCheckbox.checked });
@@ -102,6 +120,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     ) as HTMLInputElement;
     const exportRange = exportRangeEl?.value || 'all';
     const exportFormat = (exportFormatEl?.value || 'json') as 'json' | 'csv';
+    const orderTypesEl = document.querySelector(
+      'input[name="orderTypes"]:checked'
+    ) as HTMLInputElement | null;
+    const orderTypeChoice = orderTypesEl?.value || 'physical';
+    const orderTypes: OrderType[] =
+      orderTypeChoice === 'both'
+        ? ['physical', 'digital']
+        : orderTypeChoice === 'digital'
+          ? ['digital']
+          : ['physical'];
 
     let startDate: string | null = null;
     let endDate: string | null = null;
@@ -143,6 +171,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         exportAll: exportRange === 'all',
         includeTransactions: includeTransactionsCheckbox.checked,
         downloadInvoices: downloadInvoicesCheckbox.checked,
+        orderTypes: orderTypes,
       };
 
       // Send message to content script
