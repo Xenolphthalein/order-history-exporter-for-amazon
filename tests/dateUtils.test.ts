@@ -310,6 +310,15 @@ describe('parseOrderDate', () => {
     expect(parseOrderDate(text)).toBe(expected);
   });
 
+  it.each([
+    ['Besteld op 28 maart 2026 Totaal € 12,34 Retourneren tot 30 april 2026'],
+    ['28 March 2026 Total £12.34 Return by 30 April 2026'],
+    ['Beställning gjord den 28 mars 2026 Summa 12 kr Returnera senast 30 april 2026'],
+    ['Delivered 30 April 2026 Order placed 28 March 2026'],
+  ])('should take the order date from the single line "%s"', (text) => {
+    expect(parseOrderDate(text)).toBe('2026-03-28');
+  });
+
   it('should take the Dutch order date, not a later date on the card', () => {
     const text = [
       'Besteld op',

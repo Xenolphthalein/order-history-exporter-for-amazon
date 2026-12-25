@@ -275,6 +275,9 @@ export function parseDate(dateText: string): string | null {
 
 /**
  * Extract and parse order date from order card text.
+ * In one line of text, a date with a known label comes first and then the earliest date. Month names
+ * are shared between languages, so the first matching pattern can be a later date, such as the end
+ * of the return period.
  * Returns ISO date string (YYYY-MM-DD) or empty string when no valid date is found.
  */
 export function parseOrderDate(orderText: string): string {
@@ -283,15 +286,15 @@ export function parseOrderDate(orderText: string): string {
   const candidates = getDateCandidates(orderText);
 
   for (const candidate of candidates) {
-    for (const pattern of orderDatePatterns) {
+    const matches = orderDatePatterns.flatMap((pattern) => {
       const match = candidate.match(pattern);
-      if (match?.[1]) {
-        const parsedDate = parseDate(match[1]);
-        if (parsedDate && parsedDate.startsWith('20')) {
-          return parsedDate;
-        }
-      }
-    }
+      const date = match?.[1] ? parseDate(match[1]) : null;
+      if (!match || !date?.startsWith('20')) return [];
+      // Patterns with a label such as "Order placed" match more than the date itself.
+      return [{ date, index: match.index ?? 0, hasLabel: match[0] !== match[1] }];
+    });
+    matches.sort((a, b) => Number(b.hasLabel) - Number(a.hasLabel) || a.index - b.index);
+    if (matches[0]) return matches[0].date;
   }
 
   return '';
