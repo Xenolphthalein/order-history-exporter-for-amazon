@@ -3,8 +3,8 @@
  * Handles UI interactions and communicates with content script
  */
 
-import browser from 'webextension-polyfill';
-import type { ExportOptions, ProgressData } from '../types';
+import browser, { type Runtime } from 'webextension-polyfill';
+import type { ExportOptions, ExportStatus, ProgressData } from '../types';
 import { formatLocalDate, isAmazonOrderHistoryPage } from '../utils';
 import { STOP_FLAG_KEY } from '../constants';
 
@@ -121,12 +121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    // Start export - hide settings, show progress and stop button
-    settingsSection.classList.add('hidden');
-    exportBtn.classList.add('hidden');
-    stopBtn.classList.remove('hidden');
-    stopBtn.disabled = false;
-    showProgress(0, getMessage('exportStartedMessage'));
+    showRunning({ percent: 0, message: getMessage('exportStartedMessage') });
     showStatus(getMessage('exportStartedStatus'), 'success');
 
     try {
@@ -194,6 +189,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /**
+   * Show the progress and the stop button instead of the settings
+   */
+  function showRunning(progress: ProgressData): void {
+    settingsSection.classList.add('hidden');
+    exportBtn.classList.add('hidden');
+    if (stopBtn.classList.contains('hidden')) {
+      stopBtn.classList.remove('hidden');
+      stopBtn.disabled = false;
+    }
+    showProgress(progress.percent, progress.message);
+  }
+
+  /**
    * Restore the popup UI to its idle state (settings + export button visible)
    */
   function resetUI(): void {
@@ -204,7 +212,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Listen for progress updates from content script
-  browser.runtime.onMessage.addListener((message: unknown) => {
+  browser.runtime.onMessage.addListener((message: unknown, sender: Runtime.MessageSender) => {
+    // The stop button only reaches the current tab, so ignore exports in other tabs. The copies
+    // that the background script forwards have no tab and are skipped too.
+    if (sender.tab?.id === undefined || sender.tab.id !== currentTab?.id) return;
     const msg = message as { action: string; data?: ProgressData };
 
     if (msg.action === 'exportStopped') {
@@ -213,16 +224,35 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (msg.action === 'updateProgress' && msg.data) {
-      showProgress(msg.data.percent, msg.data.message);
+    if (msg.action === 'exportFailed') {
+      resetUI();
+      showStatus(getMessage('exportFailedGeneric'), 'error');
+      return;
+    }
 
+    if (msg.action === 'updateProgress' && msg.data) {
       // If complete, show success message and restore UI
       if (msg.data.percent >= 100) {
         resetUI();
         showStatus(msg.data.message, 'success');
+      } else {
+        showRunning(msg.data);
       }
     }
   });
+
+  // Show an export that was started before the popup was opened
+  if (isAmazonOrderPage && currentTab?.id !== undefined) {
+    try {
+      const status = (await browser.tabs.sendMessage(currentTab.id, {
+        action: 'getExportStatus',
+      })) as ExportStatus;
+      if (status.inProgress) showRunning(status.progress);
+    } catch {
+      // The page is still loading. Its next progress message updates the popup.
+      console.debug('[Amazon Exporter] Content script not reachable for the export status');
+    }
+  }
 
   function showProgress(percent: number, text: string): void {
     progressSection.classList.remove('hidden');
