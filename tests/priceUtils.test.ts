@@ -701,3 +701,38 @@ describe('amazon.co.jp (JPY)', () => {
     });
   });
 });
+
+describe('Dutch amounts (amazon.nl)', () => {
+  it('should use EUR for amazon.nl', () => {
+    expect(getCurrencyForDomain('www.amazon.nl')).toBe('EUR');
+  });
+
+  it('should extract the total from the "Totaal" row', () => {
+    const rows = [
+      { label: 'Bestelling geplaatst', value: '5 maart 2026' },
+      { label: 'Totaal', value: '€ 1.234,56' },
+    ];
+    expect(extractTotalFromRows(rows, 'www.amazon.nl')).toEqual({
+      amount: 1234.56,
+      currency: 'EUR',
+    });
+  });
+
+  it.each([
+    ['-€ 19,10', -19.1],
+    ['€ -19,10', -19.1],
+    ['-€\u00a019,10', -19.1],
+  ])('should parse the negative amount "%s"', (text, expected) => {
+    expect(parseCurrencyAmount(text)).toBe(expected);
+  });
+
+  it('should separate gift cards and refunds from the charged amount', () => {
+    const rows = [
+      { label: 'Totaal:', amount: 30 },
+      { label: 'Cadeaubon:', amount: -10 },
+      { label: 'Eindtotaal:', amount: 20 },
+      { label: 'Totale terugbetaling', amount: 20 },
+    ];
+    expect(summarizePaymentRows(rows)).toEqual({ chargedAmount: 20, giftCardAmount: 10 });
+  });
+});

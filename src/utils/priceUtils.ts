@@ -101,6 +101,7 @@ const DOMAIN_CURRENCY_MAP: Record<string, string> = {
   'amazon.it': 'EUR',
   'amazon.es': 'EUR',
   'amazon.com.be': 'EUR',
+  'amazon.nl': 'EUR',
 };
 
 /**
@@ -177,6 +178,8 @@ export function parseCurrencyAmount(text: string): number {
       .replace(new RegExp(CURRENCY_TOKEN, 'gi'), '')
       .replace(new RegExp(YEN_SUFFIX, 'g'), '')
       .trim()
+      // "-€ 19,10" leaves a space after the sign, which parseFloat does not accept.
+      .replace(/^-\s+/, '-')
   );
 }
 
@@ -193,7 +196,7 @@ export function extractPriceFromText(
   const pricePatterns = [
     // Labeled totals with optional currency prefix/suffix (e.g. "Total: $12.99")
     new RegExp(
-      `(?:Summe|Gesamtsumme|Gesamt|Total|Totale|Totalt|Summa|ご請求額|合計)[:：\\s]*${CT}?\\s*([0-9][0-9.,]*)\\s*(?:${CT}|${YEN_SUFFIX})?`,
+      `(?:Summe|Gesamtsumme|Gesamt|Total|Totale|Totalt|Summa|Totaal|ご請求額|合計)[:：\\s]*${CT}?\\s*([0-9][0-9.,]*)\\s*(?:${CT}|${YEN_SUFFIX})?`,
       'gi'
     ),
     // Currency-prefixed amounts (e.g. "$ 29.99", "EUR 12,99")
@@ -228,7 +231,7 @@ export function extractPriceFromText(
  * needing to enumerate every inflection.
  */
 const TOTAL_LABEL_PATTERN =
-  /^(?:(?:total|totale|summe|gesamt|totalt|summa)\b|合計|注文合計|ご請求額)/i;
+  /^(?:(?:total|totale|summe|gesamt|totalt|summa|totaal)\b|合計|注文合計|ご請求額)/i;
 
 /**
  * Extract the order total from label/value row pairs scraped from the order
@@ -258,12 +261,12 @@ export function extractTotalFromRows(
 
 /**
  * Matches gift-card line-item labels across supported locales (the ones
- * already used elsewhere in this codebase: de, en, fr, sv, es, it, ja). Amazon's
+ * already used elsewhere in this codebase: de, en, fr, sv, es, it, nl, ja). Amazon's
  * order-details "charge summary" lists a deduction row like "Importo Buono
  * Regalo: -19,10 €" when a gift card covers part or all of an order.
  */
 const GIFT_CARD_LABEL_PATTERN =
-  /(gift\s*card|geschenkgutschein|ch[eè]que[\s-]?cadeau|carte[\s-]?cadeau|presentkort|tarjeta\s*(de\s*)?regalo|cheque\s*regalo|buono\s*regalo|ギフトカード|ギフト券)/i;
+  /(gift\s*card|geschenkgutschein|ch[eè]que[\s-]?cadeau|carte[\s-]?cadeau|presentkort|tarjeta\s*(de\s*)?regalo|cheque\s*regalo|buono\s*regalo|cadeau(?:bon|kaart)|ギフトカード|ギフト券)/i;
 
 /**
  * Matches a trailing "total refund" row across locales. When an order was
@@ -273,7 +276,7 @@ const GIFT_CARD_LABEL_PATTERN =
  * charged amount.
  */
 const REFUND_TOTAL_LABEL_PATTERN =
-  /(total\s*refund|r[uü]ckerstattungsbetrag|montant\s*rembours[eé]|[aå]terbetalt\s*belopp|importe\s*reembolsado|totale\s*rimborso|返金合計|返金額|返金総額)/i;
+  /(total\s*refund|r[uü]ckerstattungsbetrag|montant\s*rembours[eé]|[aå]terbetalt\s*belopp|importe\s*reembolsado|totale\s*rimborso|terugbetaling|terugbetaald|返金合計|返金額|返金総額)/i;
 
 /**
  * Summarize the order-details "charge summary" rows (Amazon's

@@ -133,6 +133,18 @@ const localeStatusConfigs: LocaleStatusConfig[] = [
       'Rimborso',
     ],
   },
+  {
+    locale: 'nl',
+    keywords: [
+      'Bezorgd',
+      'Komt aan',
+      'Verzonden',
+      'Geannuleerd',
+      'Retourzending ontvangen',
+      'Geretourneerd',
+      'Terugbetaald',
+    ],
+  },
 ];
 
 /**
@@ -168,7 +180,10 @@ const japaneseStatusPattern = new RegExp(
   'u'
 );
 
-const blockedStatusCandidates: RegExp[] = [/^Shipped\s+and\s+sold\b/iu];
+const blockedStatusCandidates: RegExp[] = [
+  /^Shipped\s+and\s+sold\b/iu,
+  /^Verzonden\s+en\s+verkocht\b/iu,
+];
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

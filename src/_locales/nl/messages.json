@@ -1,0 +1,288 @@
+{
+  "extensionName": {
+    "message": "Bestelgeschiedenis exporteren voor Amazon",
+    "description": "The name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Exporteer je Amazon-bestelgeschiedenis als JSON- of CSV-bestand",
+    "description": "The description of the extension"
+  },
+  "popupTitle": {
+    "message": "Amazon-bestellingen exporteren",
+    "description": "Title shown in the popup header"
+  },
+  "notAmazonWarning": {
+    "message": "Open je bestelgeschiedenis op Amazon om deze extensie te gebruiken.",
+    "description": "Warning shown when not on Amazon order history page"
+  },
+  "goToOrderHistory": {
+    "message": "Naar bestelgeschiedenis →",
+    "description": "Link text to navigate to Amazon order history"
+  },
+  "exportRange": {
+    "message": "Periode",
+    "description": "Section title for export range options"
+  },
+  "exportAllOrders": {
+    "message": "Alle bestellingen exporteren",
+    "description": "Radio option to export all orders"
+  },
+  "selectDateRange": {
+    "message": "Periode kiezen",
+    "description": "Radio option to select a date range"
+  },
+  "startDate": {
+    "message": "Begindatum:",
+    "description": "Label for start date input"
+  },
+  "endDate": {
+    "message": "Einddatum:",
+    "description": "Label for end date input"
+  },
+  "exportFormat": {
+    "message": "Bestandsformaat",
+    "description": "Section title for export format options"
+  },
+  "exportOrders": {
+    "message": "Bestellingen exporteren",
+    "description": "Export button text"
+  },
+  "downloadInvoices": {
+    "message": "Facturen downloaden als pdf",
+    "description": "Checkbox label to auto-download the invoice PDF of each order"
+  },
+  "downloadInvoicesHint": {
+    "message": "Bewaart één pdf per bestelling in je downloadmap (trager)",
+    "description": "Hint text below the download invoices checkbox"
+  },
+  "stopExport": {
+    "message": "Export stoppen",
+    "description": "Stop button text"
+  },
+  "exporting": {
+    "message": "Exporteren...",
+    "description": "Text shown while exporting"
+  },
+  "preparingExport": {
+    "message": "Export voorbereiden...",
+    "description": "Initial progress text"
+  },
+  "footerText": {
+    "message": "Open source • Geen tracking •",
+    "description": "Footer text before GitHub link"
+  },
+  "errorSelectDates": {
+    "message": "Kies een begindatum en een einddatum.",
+    "description": "Error when dates are not selected"
+  },
+  "errorDateOrder": {
+    "message": "De begindatum moet voor de einddatum liggen.",
+    "description": "Error when start date is after end date"
+  },
+  "exportStartedMessage": {
+    "message": "Export starten... De pagina doorloopt je bestelgeschiedenis.",
+    "description": "Progress message when export starts"
+  },
+  "exportStartedStatus": {
+    "message": "Export gestart! Laat dit venster open of bekijk het browsertabblad. De pagina doorloopt automatisch de jaren.",
+    "description": "Status message when export starts"
+  },
+  "errorGetTab": {
+    "message": "Het huidige tabblad kon niet worden gevonden.",
+    "description": "Error when tab cannot be accessed"
+  },
+  "exportInitiatedStatus": {
+    "message": "Export gestart! Bekijk het browsertabblad: het doorloopt je bestellingen. Het bestand wordt gedownload als de export klaar is.",
+    "description": "Status message when export is initiated"
+  },
+  "exportFailedGeneric": {
+    "message": "Export mislukt. Probeer het opnieuw.",
+    "description": "Generic export failure message"
+  },
+  "exportFailedRefresh": {
+    "message": "De export kon niet starten. Controleer of je op de pagina met je Amazon-bestelgeschiedenis bent en vernieuw de pagina.",
+    "description": "Error message when export fails to start"
+  },
+  "noYearsFound": {
+    "message": "Geen jaren gevonden om te exporteren. Controleer of je op de pagina met je Amazon-bestelgeschiedenis bent.",
+    "description": "Alert when no years are found"
+  },
+  "resumingExport": {
+    "message": "Export hervatten...",
+    "description": "Console message when resuming export"
+  },
+  "processingYear": {
+    "message": "$YEAR$ verwerken (pagina $PAGE$)...",
+    "description": "Progress message while processing a year",
+    "placeholders": {
+      "year": {
+        "content": "$1",
+        "example": "2024"
+      },
+      "page": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "includeTransactions": {
+    "message": "Transactiedetails toevoegen",
+    "description": "Checkbox label to include per-order transaction data"
+  },
+  "includeTransactionsHint": {
+    "message": "Opent een extra pagina per bestelling (trager)",
+    "description": "Hint text below the include transactions checkbox"
+  },
+  "fetchingPricesAndTransactions": {
+    "message": "Prijzen en transacties ophalen voor $COUNT$ bestellingen...",
+    "description": "Progress message when fetching both prices and transactions",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "fetchingPrices": {
+    "message": "Artikelprijzen ophalen voor $COUNT$ bestellingen...",
+    "description": "Progress message while fetching prices",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "fetchingPricesProgress": {
+    "message": "Prijzen ophalen voor bestelling $CURRENT$/$TOTAL$...",
+    "description": "Progress message for individual order price fetch",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "5"
+      },
+      "total": {
+        "content": "$2",
+        "example": "25"
+      }
+    }
+  },
+  "generatingFile": {
+    "message": "Bestand maken...",
+    "description": "Progress message while generating file"
+  },
+  "exportStopped": {
+    "message": "Export gestopt door gebruiker.",
+    "description": "Status message when export is stopped"
+  },
+  "exportComplete": {
+    "message": "Export klaar! $COUNT$ bestellingen geëxporteerd.",
+    "description": "Completion message with order count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "150"
+      }
+    }
+  },
+  "additionalDiscount": {
+    "message": "Extra korting",
+    "description": "Label for unexplained discounts"
+  },
+  "extensionInstalled": {
+    "message": "Bestelgeschiedenis exporteren voor Amazon is geïnstalleerd",
+    "description": "Console message on install"
+  },
+  "extensionUpdated": {
+    "message": "Bestelgeschiedenis exporteren voor Amazon is bijgewerkt naar versie",
+    "description": "Console message on update (version appended)"
+  },
+  "csvHeaderOrderId": {
+    "message": "Bestelnummer",
+    "description": "CSV header for order ID"
+  },
+  "csvHeaderOrderDate": {
+    "message": "Besteldatum",
+    "description": "CSV header for order date"
+  },
+  "csvHeaderTotalAmount": {
+    "message": "Totaalbedrag",
+    "description": "CSV header for total amount"
+  },
+  "csvHeaderCurrency": {
+    "message": "Valuta",
+    "description": "CSV header for currency"
+  },
+  "csvHeaderTotalSavings": {
+    "message": "Totale korting",
+    "description": "CSV header for total savings"
+  },
+  "csvHeaderStatus": {
+    "message": "Status",
+    "description": "CSV header for order status"
+  },
+  "csvHeaderItemTitle": {
+    "message": "Artikel",
+    "description": "CSV header for item title"
+  },
+  "csvHeaderItemAsin": {
+    "message": "Artikel-ASIN",
+    "description": "CSV header for item ASIN"
+  },
+  "csvHeaderItemQuantity": {
+    "message": "Aantal",
+    "description": "CSV header for item quantity"
+  },
+  "csvHeaderItemPrice": {
+    "message": "Artikelprijs",
+    "description": "CSV header for item price"
+  },
+  "csvHeaderItemDiscount": {
+    "message": "Artikelkorting",
+    "description": "CSV header for item discount"
+  },
+  "csvHeaderPromotions": {
+    "message": "Acties",
+    "description": "CSV header for promotions"
+  },
+  "csvHeaderItemUrl": {
+    "message": "Artikel-URL",
+    "description": "CSV header for item URL"
+  },
+  "csvHeaderDetailsUrl": {
+    "message": "Details-URL",
+    "description": "CSV header for details URL"
+  },
+  "csvHeaderRecipientName": {
+    "message": "Naam ontvanger",
+    "description": "CSV header for the shipping recipient's name"
+  },
+  "csvHeaderRecipientStreet": {
+    "message": "Straat ontvanger",
+    "description": "CSV header for the shipping recipient's street address (may include multiple lines joined by commas)"
+  },
+  "csvHeaderRecipientCityPostal": {
+    "message": "Plaats / postcode ontvanger",
+    "description": "CSV header for the shipping recipient's city and postal code line"
+  },
+  "csvHeaderRecipientCountry": {
+    "message": "Land ontvanger",
+    "description": "CSV header for the shipping recipient's country"
+  },
+  "csvHeaderChargedAmount": {
+    "message": "Betaald bedrag",
+    "description": "CSV header for the amount actually charged to the payment method"
+  },
+  "csvHeaderGiftCardAmount": {
+    "message": "Bedrag cadeaubon",
+    "description": "CSV header for the amount covered by a gift card"
+  },
+  "csvHeaderTransactionDates": {
+    "message": "Transactiedatums",
+    "description": "CSV header for transaction dates"
+  },
+  "csvHeaderTransactionAmounts": {
+    "message": "Transactiebedragen",
+    "description": "CSV header for transaction amounts"
+  }
+}

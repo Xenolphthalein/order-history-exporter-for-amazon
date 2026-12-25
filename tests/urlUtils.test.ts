@@ -64,6 +64,13 @@ describe('isAmazonOrderHistoryPage', () => {
       expect(isAmazonOrderHistoryPage('https://www.amazon.com.be/your-orders/orders')).toBe(true);
     });
 
+    it('should return true for amazon.nl order history', () => {
+      expect(isAmazonOrderHistoryPage('https://www.amazon.nl/your-orders/orders')).toBe(true);
+      expect(isAmazonOrderHistoryPage('https://www.amazon.nl/-/en/gp/css/order-history')).toBe(
+        true
+      );
+    });
+
     it('should return true for amazon.ae order history', () => {
       expect(isAmazonOrderHistoryPage('https://www.amazon.ae/your-orders/orders')).toBe(true);
     });

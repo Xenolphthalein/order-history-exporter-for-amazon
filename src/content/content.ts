@@ -484,6 +484,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       'a[aria-label*="Nästa"]',
       'a[aria-label*="Next"]',
       'a[aria-label*="Siguiente"]',
+      'a[aria-label*="Volgende"]',
       'a[aria-label*="次"]',
       '.a-pagination li:last-child:not(.a-disabled) a',
       'a.a-last:not(.a-disabled)',
@@ -959,7 +960,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       if (!foundQuantity && itemRow) {
         const nonTitleText = itemRow.textContent?.replace(item.title, '') || '';
         const qtyMatch = nonTitleText.match(
-          /(?:Qty|Quantity|Menge|Anzahl|Antal|Cantidad|Cant\.?|数量)[:：\s]*(\d+)/i
+          /(?:Qty|Quantity|Menge|Anzahl|Aantal|Antal|Cantidad|Cant\.?|数量)[:：\s]*(\d+)/i
         );
         if (qtyMatch?.[1]) {
           const parsedQty = parseInt(qtyMatch[1], 10);
@@ -1254,7 +1255,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
         // Look for item-specific discounts
         const discountMatch = rowText.match(
           new RegExp(
-            `(Rabatt|Nachlass|Ersparnis|Discount|Coupon|割引|クーポン)[:：\\s]*-?\\s*${CURRENCY_TOKEN}?\\s*(${amount})`,
+            `(Rabatt|Nachlass|Ersparnis|Discount|Coupon|Korting|割引|クーポン)[:：\\s]*-?\\s*${CURRENCY_TOKEN}?\\s*(${amount})`,
             'i'
           )
         );
@@ -1325,7 +1326,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
         // Look for savings/discount amounts
         const savingsPatterns = [
           new RegExp(
-            `(?:Rabatt|Nachlass|Ersparnis|Savings?|Discount|Gutschein|Coupon|Descuento|Ahorro|Cup[oó]n|Promoci[oó]n|割引|クーポン)[:：\\s]*-?\\s*${CURRENCY_TOKEN}?\\s*(${amount})`,
+            `(?:Rabatt|Nachlass|Ersparnis|Savings?|Discount|Gutschein|Coupon|Descuento|Ahorro|Cup[oó]n|Promoci[oó]n|Korting|Besparing|割引|クーポン)[:：\\s]*-?\\s*${CURRENCY_TOKEN}?\\s*(${amount})`,
             'i'
           ),
           new RegExp(`-\\s*${CURRENCY_TOKEN}\\s*(${amount})`, 'i'),
@@ -1367,7 +1368,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
 
         // Look for promotion lines
         if (
-          /Rabatt|Nachlass|Ersparnis|Savings?|Discount|Gutschein|Coupon|Angebot|Descuento|Ahorro|Cup[oó]n|Promoci[oó]n|割引|クーポン/i.test(
+          /Rabatt|Nachlass|Ersparnis|Savings?|Discount|Gutschein|Coupon|Angebot|Descuento|Ahorro|Cup[oó]n|Promoci[oó]n|Korting|Besparing|割引|クーポン/i.test(
             text
           )
         ) {
