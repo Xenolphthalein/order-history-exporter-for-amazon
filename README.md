@@ -210,6 +210,8 @@ The CSV export creates multiple rows for orders with multiple items. Columns:
 | Transaction Dates | Date(s) Amazon charged your payment method (pipe-separated if multiple); only present when "Include transaction details" is enabled |
 | Transaction Amounts | Charged amount(s) — positive for charges, negative for refunds (pipe-separated if multiple); only present when "Include transaction details" is enabled |
 
+Text that a spreadsheet could run as a formula gets an apostrophe in front, for example `'=1+1` for a product title `=1+1`. The JSON export contains the original text.
+
 ---
 
 ## Development
