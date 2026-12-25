@@ -5,6 +5,9 @@
 import type { Order } from '../types';
 import { formatTransactionDatesForCSV, formatTransactionAmountsForCSV } from './transactionUtils';
 
+/** One amount, or several as in the transaction column. Example: "-5 | 10.5". */
+const AMOUNTS_PATTERN = /^-?\d+(?:\.\d+)?(?: \| -?\d+(?:\.\d+)?)*$/;
+
 /**
  * Escape a value for CSV format.
  *
@@ -16,7 +19,7 @@ import { formatTransactionDatesForCSV, formatTransactionAmountsForCSV } from './
 export function escapeCSVValue(value: string | number | undefined): string {
   if (value === undefined || value === null) return '';
   let str = String(value);
-  if (!/^[-\d.| ]+$/.test(str)) {
+  if (!AMOUNTS_PATTERN.test(str)) {
     str = str.replace(/(^|[;\t\r\n])([\s"]*)(?=[=+\-@])/g, "$1$2'");
   }
   // If contains comma, quote, or line break, wrap in quotes and escape internal quotes

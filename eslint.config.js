@@ -28,6 +28,7 @@ export default [
         Blob: 'readonly',
         DOMParser: 'readonly',
         setTimeout: 'readonly',
+        clearTimeout: 'readonly',
         fetch: 'readonly',
         HTMLElement: 'readonly',
         Element: 'readonly',
