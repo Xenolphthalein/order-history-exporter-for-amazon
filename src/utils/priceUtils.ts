@@ -259,6 +259,23 @@ export function extractTotalFromRows(
   return null;
 }
 
+const DISCOUNT_LABELS =
+  'Rabatt|Nachlass|Ersparnis|Savings?|Discount|Gutschein|Coupon|Angebot|Descuento|Ahorro|Cup[oó]n|Promoci[oó]n|Korting|Besparing|割引|クーポン';
+
+/**
+ * Read the amount that follows a discount label.
+ *
+ * Example: "Subtotal: €30.00 Discount: -€10.00" gives 10. Returns null when no amount follows
+ * closely after a discount label.
+ */
+export function extractDiscountAmount(text: string, currency: string): number | null {
+  const match = text
+    .replace(/\s+/g, ' ')
+    .match(new RegExp(`(?:${DISCOUNT_LABELS}).{0,60}?(${getAmountPattern(currency)})`, 'i'));
+  const amount = parsePrice(match?.[1] ?? '');
+  return amount > 0 ? amount : null;
+}
+
 /**
  * Matches gift-card line-item labels across supported locales (the ones
  * already used elsewhere in this codebase: de, en, fr, sv, es, it, nl, ja). Amazon's

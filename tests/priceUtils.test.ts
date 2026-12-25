@@ -3,6 +3,7 @@ import {
   parsePrice,
   parseCurrencyAmount,
   detectCurrency,
+  extractDiscountAmount,
   extractPriceFromText,
   extractTotalFromRows,
   summarizePaymentRows,
@@ -735,4 +736,22 @@ describe('Dutch amounts (amazon.nl)', () => {
     ];
     expect(summarizePaymentRows(rows)).toEqual({ chargedAmount: 20, giftCardAmount: 10 });
   });
+});
+
+describe('extractDiscountAmount', () => {
+  it.each([
+    ['Subtotaal: € 30,00 Korting: -€ 10,00 Totaal: € 20,00', 'EUR', 10],
+    ['Subtotal: $30.00\n   Discount (10%):\n   -$3.00', 'USD', 3],
+    ['Rabatt: -10,00 €', 'EUR', 10],
+    ['割引: -￥1,100', 'JPY', 1100],
+  ])('should read the amount after the label in %j', (text, currency, expected) => {
+    expect(extractDiscountAmount(text, currency)).toBe(expected);
+  });
+
+  it.each(['Subtotaal: € 30,00', 'Subtotaal: € 30,00 Korting'])(
+    'should return null for %j',
+    (text) => {
+      expect(extractDiscountAmount(text, 'EUR')).toBeNull();
+    }
+  );
 });
