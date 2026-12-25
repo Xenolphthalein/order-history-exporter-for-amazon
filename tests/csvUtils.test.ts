@@ -24,6 +24,22 @@ describe('escapeCSVValue', () => {
     expect(escapeCSVValue('line1\nline2')).toBe('"line1\nline2"');
   });
 
+  it.each([
+    ['=1+1', "'=1+1"],
+    [' @SUM(1)', " '@SUM(1)"],
+    ['Book;=1+1', "Book;'=1+1"],
+    ['=HYPERLINK("x")', `"'=HYPERLINK(""x"")"`],
+    ['a\rb', '"a\rb"'],
+    ['-1-2', "'-1-2"],
+    ['-5', '-5'],
+    ['-5 | -3.25', '-5 | -3.25'],
+    ['-5 | 10.5', '-5 | 10.5'],
+    [-5, '-5'],
+    ['USB-C cable - 2 m', 'USB-C cable - 2 m'],
+  ])('should neutralize formulas: %j', (value, expected) => {
+    expect(escapeCSVValue(value)).toBe(expected);
+  });
+
   it('should handle undefined and null', () => {
     expect(escapeCSVValue(undefined)).toBe('');
     expect(escapeCSVValue(null as unknown as string)).toBe('');

@@ -5,14 +5,25 @@
 import type { Order } from '../types';
 import { formatTransactionDatesForCSV, formatTransactionAmountsForCSV } from './transactionUtils';
 
+/** One amount, or several as in the transaction column. Example: "-5 | 10.5". */
+const AMOUNTS_PATTERN = /^-?\d+(?:\.\d+)?(?: \| -?\d+(?:\.\d+)?)*$/;
+
 /**
- * Escape a value for CSV format
+ * Escape a value for CSV format.
+ *
+ * Text that a spreadsheet could read as a formula gets an apostrophe in front, because sellers
+ * choose the product titles. This also applies after a semicolon, which is the column separator of
+ * Excel in many European locales. Example: "=1+1" becomes "'=1+1". Numbers such as "-5 | 10" stay
+ * unchanged.
  */
 export function escapeCSVValue(value: string | number | undefined): string {
   if (value === undefined || value === null) return '';
-  const str = String(value);
-  // If contains comma, quote, or newline, wrap in quotes and escape internal quotes
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  let str = String(value);
+  if (!AMOUNTS_PATTERN.test(str)) {
+    str = str.replace(/(^|[;\t\r\n])([\s"]*)(?=[=+\-@])/g, "$1$2'");
+  }
+  // If contains comma, quote, or line break, wrap in quotes and escape internal quotes
+  if (/[,"\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;

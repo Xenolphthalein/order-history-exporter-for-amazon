@@ -90,3 +90,9 @@ export interface ProgressData {
   percent: number;
   message: string;
 }
+
+/** Answer of the content script to `getExportStatus`. */
+export interface ExportStatus {
+  inProgress: boolean;
+  progress: ProgressData;
+}

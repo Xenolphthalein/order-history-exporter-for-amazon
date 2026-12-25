@@ -7,12 +7,15 @@ import browser from 'webextension-polyfill';
 import type {
   ExportOptions,
   ExportState,
+  ExportStatus,
   Order,
   OrderItem,
+  ProgressData,
   Promotion,
   Transaction,
 } from '../types';
 import {
+  formatLocalDate,
   parseOrderDate,
   parseOrderDateFromRows,
   extractOrderYear,
@@ -57,6 +60,9 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
    */
   let stopRequested = false;
 
+  /** Most recent progress on this page, for a popup that is opened during an export. */
+  let lastProgress: ProgressData = { percent: 0, message: getMessage('preparingExport') };
+
   /**
    * Get localized message from browser i18n API
    */
@@ -77,8 +83,11 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
       return Promise.resolve({ success: true, message: 'Export started' });
     }
     if (msg.action === 'getExportStatus') {
-      const state = getExportState();
-      return Promise.resolve(state ? { success: true, ...state } : { success: false });
+      const status: ExportStatus = {
+        inProgress: getExportState()?.inProgress === true,
+        progress: lastProgress,
+      };
+      return Promise.resolve(status);
     }
     if (msg.action === 'stopExport') {
       stopRequested = true;
@@ -173,6 +182,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
   function startExport(options: ExportOptions): void {
     // Reset stop flag for fresh export
     stopRequested = false;
+    lastProgress = { percent: 0, message: getMessage('preparingExport') };
 
     const { format, startDate, endDate, exportAll, includeTransactions, downloadInvoices } =
       options;
@@ -363,7 +373,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
     let fileContent: string;
     let fileName: string;
     let mimeType: string;
-    const timestamp = new Date().toISOString().split('T')[0];
+    const timestamp = formatLocalDate(new Date());
 
     if (state.format === 'json') {
       const jsonOrders = state.includeTransactions
@@ -379,19 +389,32 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
     }
 
     // Download via background script
-    await browser.runtime.sendMessage({
-      action: 'downloadFile',
-      data: {
-        content: fileContent,
-        fileName: fileName,
-        mimeType: mimeType,
-      },
-    });
-
-    updateProgress(100, getMessage('exportComplete', [String(state.collectedOrders.length)]));
+    const response = (await browser.runtime
+      .sendMessage({
+        action: 'downloadFile',
+        data: {
+          content: fileContent,
+          fileName: fileName,
+          mimeType: mimeType,
+        },
+      })
+      .catch((error: unknown) => ({ success: false, error: String(error) }))) as
+      | DownloadResponse
+      | undefined;
 
     // Clear state
     clearExportState();
+
+    // This includes a "Save as" dialog that the user cancelled.
+    if (!response?.success) {
+      console.error('[Amazon Exporter] Saving the export failed:', response?.error);
+      browser.runtime.sendMessage({ action: 'exportFailed' }).catch(() => {
+        // Popup might be closed
+      });
+      return;
+    }
+
+    updateProgress(100, getMessage('exportComplete', [String(state.collectedOrders.length)]));
   }
 
   /**
@@ -1453,10 +1476,11 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
    * Update progress in popup
    */
   function updateProgress(percent: number, message: string): void {
+    lastProgress = { percent, message };
     browser.runtime
       .sendMessage({
         action: 'updateProgress',
-        data: { percent, message },
+        data: lastProgress,
       })
       .catch(() => {
         // Popup might be closed

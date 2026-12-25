@@ -189,6 +189,16 @@ function toIsoDate(year: number, month: number, day: number): string | null {
 }
 
 /**
+ * Format a date as YYYY-MM-DD in the local time zone. `Date.toISOString` uses UTC, which gives the
+ * previous or next day for part of the day.
+ */
+export function formatLocalDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
  * Parse date string to ISO format (YYYY-MM-DD)
  * Supports German format "15. Januar 2024", English format "January 15, 2024",
  * "15 January 2024", French format "15 janvier 2024", and Japanese formats
@@ -305,7 +315,8 @@ export function extractOrderYear(value: string): string | null {
 }
 
 /**
- * Filter years based on a date range
+ * Filter years based on a date range (YYYY-MM-DD). The year is read from the text, because
+ * `new Date('2026-01-01')` is still in 2025 in time zones behind UTC.
  */
 export function filterYearsByDateRange(
   years: string[],
@@ -316,8 +327,8 @@ export function filterYearsByDateRange(
     return years;
   }
 
-  const startYear = new Date(startDate).getFullYear();
-  const endYear = new Date(endDate).getFullYear();
+  const startYear = parseInt(startDate.slice(0, 4), 10);
+  const endYear = parseInt(endDate.slice(0, 4), 10);
 
   return years.filter((year) => {
     const yearNum = parseInt(year, 10);

@@ -7,6 +7,7 @@ import browser from 'webextension-polyfill';
 import type { DownloadData, DownloadUrlData, MessagePayload } from '../types';
 import { DOWNLOADS_UI_OWNER_KEY } from '../constants';
 import { createDownloadsUiGuard } from '../utils/downloadsUiGuard';
+import { waitForDownload } from '../utils/downloadUtils';
 
 /**
  * Get localized message from browser i18n API
@@ -81,7 +82,7 @@ browser.runtime.onMessage.addListener((message: any, sender: any) => {
 });
 
 /**
- * Download file using the browser's download API
+ * Download file using the browser's download API and wait until it is saved
  */
 async function downloadFile(data: DownloadData): Promise<number> {
   const { content, fileName, mimeType } = data;
@@ -116,6 +117,7 @@ async function downloadFile(data: DownloadData): Promise<number> {
       }, 60000);
     }
 
+    await waitForDownload(downloadId, browser.downloads);
     return downloadId;
   } catch (error) {
     if (isObjectUrl) {

@@ -1,11 +1,27 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   parseDate,
   parseOrderDate,
   parseOrderDateFromRows,
   extractOrderYear,
   filterYearsByDateRange,
+  formatLocalDate,
 } from '../src/utils/dateUtils';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('formatLocalDate', () => {
+  it.each(['Europe/Amsterdam', 'America/Los_Angeles', 'Asia/Tokyo'])(
+    'should use the local calendar day in %s',
+    (timeZone) => {
+      vi.stubEnv('TZ', timeZone);
+      expect(formatLocalDate(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
+      expect(formatLocalDate(new Date(2026, 11, 31, 23, 30))).toBe('2026-12-31');
+    }
+  );
+});
 
 describe('parseDate', () => {
   describe('German date format', () => {
@@ -228,6 +244,12 @@ describe('filterYearsByDateRange', () => {
   it('should return empty array when no years match', () => {
     const result = filterYearsByDateRange(years, '2010-01-01', '2015-12-31');
     expect(result).toEqual([]);
+  });
+
+  it('should include the year of January 1 in time zones behind UTC', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    expect(new Date('2024-01-01').getFullYear()).toBe(2023);
+    expect(filterYearsByDateRange(years, '2024-01-01', '2024-01-01')).toEqual(['2024']);
   });
 
   it('should handle edge year boundaries', () => {
