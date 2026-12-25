@@ -116,6 +116,33 @@ describe('parseDate', () => {
     });
   });
 
+  describe('Dutch date format', () => {
+    it.each([
+      ['januari', '2024-01-15'],
+      ['februari', '2024-02-15'],
+      ['maart', '2024-03-15'],
+      ['april', '2024-04-15'],
+      ['mei', '2024-05-15'],
+      ['juni', '2024-06-15'],
+      ['juli', '2024-07-15'],
+      ['augustus', '2024-08-15'],
+      ['september', '2024-09-15'],
+      ['oktober', '2024-10-15'],
+      ['november', '2024-11-15'],
+      ['december', '2024-12-15'],
+    ])('should parse "15 %s 2024"', (month, expected) => {
+      expect(parseDate(`15 ${month} 2024`)).toBe(expected);
+    });
+
+    it('should handle case insensitivity', () => {
+      expect(parseDate('15 MAART 2024')).toBe('2024-03-15');
+    });
+
+    it('should handle extra whitespace', () => {
+      expect(parseDate('  15   augustus   2024  ')).toBe('2024-08-15');
+    });
+  });
+
   describe('Spanish date format', () => {
     it('should parse "27 de junio de 2026"', () => {
       expect(parseDate('27 de junio de 2026')).toBe('2026-06-27');
@@ -275,6 +302,34 @@ describe('parseOrderDate', () => {
     expect(parseOrderDate('Some text  10. März 2024  More text')).toBe('2024-03-10');
   });
 
+  it.each([
+    ['5 maart 2026', '2026-03-05'],
+    ['5 mei 2026', '2026-05-05'],
+    ['5 augustus 2026', '2026-08-05'],
+  ])('should extract Dutch date "%s"', (text, expected) => {
+    expect(parseOrderDate(text)).toBe(expected);
+  });
+
+  it.each([
+    ['Besteld op 28 maart 2026 Totaal € 12,34 Retourneren tot 30 april 2026'],
+    ['28 March 2026 Total £12.34 Return by 30 April 2026'],
+    ['Beställning gjord den 28 mars 2026 Summa 12 kr Returnera senast 30 april 2026'],
+    ['Delivered 30 April 2026 Order placed 28 March 2026'],
+  ])('should take the order date from the single line "%s"', (text) => {
+    expect(parseOrderDate(text)).toBe('2026-03-28');
+  });
+
+  it('should take the Dutch order date, not a later date on the card', () => {
+    const text = [
+      'Besteld op',
+      '28 maart 2026',
+      'Totaal',
+      '€ 12,34',
+      'Retourneren tot 30 april 2026',
+    ].join('\n');
+    expect(parseOrderDate(text)).toBe('2026-03-28');
+  });
+
   it('should extract Spanish date from "Pedido realizado" label', () => {
     const text =
       'Número de pedido: 701-1605524-2128205\nPedido realizado\n27 de junio de 2026\nArtículo';
@@ -313,6 +368,14 @@ describe('parseOrderDateFromRows', () => {
       { label: 'Totale', value: '12,99 €' },
     ];
     expect(parseOrderDateFromRows(rows)).toBe('2024-01-15');
+  });
+
+  it('should extract a Dutch date', () => {
+    const rows = [
+      { label: 'Totaal', value: '€ 12,34' },
+      { label: 'Besteld op', value: '28 maart 2026' },
+    ];
+    expect(parseOrderDateFromRows(rows)).toBe('2026-03-28');
   });
 
   it('should skip rows whose value is not a date and use the first one that is', () => {
