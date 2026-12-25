@@ -65,6 +65,21 @@ const swedishMonths: Record<string, number> = {
   december: 12,
 };
 
+const dutchMonths: Record<string, number> = {
+  januari: 1,
+  februari: 2,
+  maart: 3,
+  april: 4,
+  mei: 5,
+  juni: 6,
+  juli: 7,
+  augustus: 8,
+  september: 9,
+  oktober: 10,
+  november: 11,
+  december: 12,
+};
+
 const spanishMonths: Record<string, number> = {
   enero: 1,
   febrero: 2,
@@ -100,6 +115,7 @@ const allMonths: Record<string, number> = {
   ...englishMonths,
   ...frenchMonths,
   ...swedishMonths,
+  ...dutchMonths,
   ...spanishMonths,
   ...italianMonths,
 };
@@ -111,6 +127,8 @@ const englishMonthNames =
   'January|February|March|April|May|June|July|August|September|October|November|December';
 const swedishMonthNames =
   'januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december';
+const dutchMonthNames =
+  'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december';
 const spanishMonthNames =
   'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre';
 const italianMonthNames =
@@ -140,6 +158,7 @@ const orderDatePatterns: RegExp[] = [
     'iu'
   ),
   new RegExp(`\\b(\\d{1,2}\\.?\\s*(?:${swedishMonthNames})\\s+\\d{4})\\b`, 'iu'),
+  new RegExp(`\\b(\\d{1,2}\\.?\\s*(?:${dutchMonthNames})\\s+\\d{4})\\b`, 'iu'),
   new RegExp(
     `(?:Pedido realizado|Suscripción cobrada el|Suscripcion cobrada el)\\s+(\\d{1,2}\\s+de\\s+(?:${spanishMonthNames})\\s+de\\s+\\d{4})\\b`,
     'iu'
@@ -191,8 +210,8 @@ function toIsoDate(year: number, month: number, day: number): string | null {
 /**
  * Parse date string to ISO format (YYYY-MM-DD)
  * Supports German format "15. Januar 2024", English format "January 15, 2024",
- * "15 January 2024", French format "15 janvier 2024", and Japanese formats
- * "2024年1月15日" and "2024/01/15".
+ * "15 January 2024", French format "15 janvier 2024", Dutch format
+ * "15 maart 2024", and Japanese formats "2024年1月15日" and "2024/01/15".
  */
 export function parseDate(dateText: string): string | null {
   if (!dateText) return null;
