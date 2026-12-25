@@ -13,6 +13,7 @@ import type {
   Transaction,
 } from '../types';
 import {
+  formatLocalDate,
   parseOrderDate,
   parseOrderDateFromRows,
   extractOrderYear,
@@ -363,7 +364,7 @@ import { STORAGE_KEY, STOP_FLAG_KEY, INVOICE_DOWNLOAD_SUBFOLDER } from '../const
     let fileContent: string;
     let fileName: string;
     let mimeType: string;
-    const timestamp = new Date().toISOString().split('T')[0];
+    const timestamp = formatLocalDate(new Date());
 
     if (state.format === 'json') {
       const jsonOrders = state.includeTransactions

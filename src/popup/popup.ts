@@ -5,7 +5,7 @@
 
 import browser from 'webextension-polyfill';
 import type { ExportOptions, ProgressData } from '../types';
-import { isAmazonOrderHistoryPage } from '../utils';
+import { formatLocalDate, isAmazonOrderHistoryPage } from '../utils';
 import { STOP_FLAG_KEY } from '../constants';
 
 /**
@@ -66,8 +66,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Set default date values
   const today = new Date();
   const oneYearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
-  endDateInput.value = today.toISOString().split('T')[0] || '';
-  startDateInput.value = oneYearAgo.toISOString().split('T')[0] || '';
+  endDateInput.value = formatLocalDate(today);
+  startDateInput.value = formatLocalDate(oneYearAgo);
 
   // Check if we're on an Amazon order history page
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
