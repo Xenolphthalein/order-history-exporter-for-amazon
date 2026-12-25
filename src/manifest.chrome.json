@@ -25,6 +25,7 @@
     "*://*.amazon.com.br/*",
     "*://*.amazon.com.mx/*",
     "*://*.amazon.com.be/*",
+    "*://*.amazon.nl/*",
     "*://*.amazon.ae/*"
   ],
   "action": {
@@ -80,6 +81,9 @@
         "*://*.amazon.com.be/*gp/your-account/order-history*",
         "*://*.amazon.com.be/*gp/css/order-history*",
         "*://*.amazon.com.be/*your-orders*",
+        "*://*.amazon.nl/*gp/your-account/order-history*",
+        "*://*.amazon.nl/*gp/css/order-history*",
+        "*://*.amazon.nl/*your-orders*",
         "*://*.amazon.ae/*gp/your-account/order-history*",
         "*://*.amazon.ae/*gp/css/order-history*",
         "*://*.amazon.ae/*your-orders*"

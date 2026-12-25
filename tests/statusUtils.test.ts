@@ -207,3 +207,21 @@ describe('parseOrderStatus', () => {
     expect(parseOrderStatus(text)).toBe('In arrivo');
   });
 });
+
+describe('parseOrderStatus with Dutch statuses', () => {
+  it.each([
+    'Bezorgd op 12 maart',
+    'Komt aan op maandag',
+    'Verzonden',
+    'Geannuleerd',
+    'Retourzending ontvangen',
+  ])('should extract "%s"', (status) => {
+    expect(parseOrderStatus(`Bestelnummer 123-1234567-1234567\n${status}\nPakket volgen`)).toBe(
+      status
+    );
+  });
+
+  it('should ignore the seller line', () => {
+    expect(parseOrderStatus('Verzonden en verkocht door Voorbeeldwinkel\nPakket volgen')).toBe('');
+  });
+});
